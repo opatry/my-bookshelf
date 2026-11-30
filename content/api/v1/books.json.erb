@@ -20,7 +20,7 @@ layout: none
   "lang": <%= @config[:site][:lang].to_json %>,
   "title": <%= @config[:site][:title].to_json %>,
   "description": <%= @config[:site][:description].to_json %>,
-  "tint": "#c51104",
+  "tint": "#bf0900",
   "linked_books": <%= @config[:linked_book_groups].to_json %>,
   "books": <%= @items.select { |item| book?(item) }.sort_by { |book| book[:isbn] }.map { |book| to_json(book, url: :absolute) }.to_json %>
 }
