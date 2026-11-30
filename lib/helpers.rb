@@ -11,6 +11,12 @@ require 'active_support/core_ext/object/json'
 use_helper Nanoc::Helpers::Rendering
 use_helper Nanoc::Helpers::LinkTo
 
+class String
+  def presence
+    self unless strip.empty?
+  end
+end
+
 def run_magick(*args)
   magick_cmd = 'magick'
   unless system("command -v #{magick_cmd} >/dev/null 2>&1")
@@ -76,16 +82,25 @@ def generate_book_api_items
   end
 end
 
+
+
 def book_detail_json(isbn)
   book = find_book_by_isbn(isbn)
   url = @config[:site][:url]
   detail = to_json(book, url: :absolute)
   # description links are site-root-relative (link_to_book): the API files are consumed
   # standalone, so rewrite them absolute. External links (http…, mailto…) don't match.
-  detail[:description] = {
-    markdown: book.compiled_content(snapshot: :md).gsub(%r{\]\((/[^)]*)\)}) { "](#{url}#{Regexp.last_match(1)})" },
-    html: book.compiled_content(snapshot: :html).gsub(%r{href="/}) { %Q[href="#{url}/] },
-  }
+  description = {
+    markdown: book.compiled_content(snapshot: :md)
+      .gsub(%r{\]\((/[^)]*)\)}) { "](#{url}#{Regexp.last_match(1)})" }
+      .presence,
+    html: book.compiled_content(snapshot: :html)
+      .gsub(%r{href="/}) { %Q[href="#{url}/] }
+      .presence,
+  }.compact
+
+  detail[:description] = description if description.any?
+
   detail.to_json
 end
 
