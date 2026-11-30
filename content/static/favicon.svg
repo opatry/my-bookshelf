@@ -13,7 +13,7 @@
     the document stops being well-formed, librsvg discards the whole file, and every browser falls
     back to the square `favicon.ico` with nothing in the repository looking wrong.
   -->
-  <rect width="64" height="64" rx="16" fill="#731b15" />
+  <rect width="64" height="64" rx="16" fill="#bf0900" />
   <g
     transform="translate(12 12) scale(1.6667)"
     fill="none"

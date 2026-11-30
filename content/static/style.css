@@ -3,7 +3,7 @@
 }
 
 .tabulator .tabulator-footer .tabulator-page.active {
-  color: rgb(197, 17, 4);
+  color: rgb(191, 9, 0);
 }
 .tabulator-row.tabulator-selectable:hover {
   background-color: rgba(0, 0, 0, .05) !important;
@@ -43,7 +43,7 @@ a {
   transition : border 500ms ease-out;
 }
 a:hover {
-  border-bottom: 1px solid rgb(197, 17, 4);
+  border-bottom: 1px solid rgb(191, 9, 0);
 }
 
 #main {
@@ -412,8 +412,8 @@ h1, h2, h3 {
 
 .heart-icon {
   padding-bottom: 4px;
-  fill: rgb(197, 17, 4);
-  stroke: rgb(197, 17, 4);
+  fill: rgb(191, 9, 0);
+  stroke: rgb(191, 9, 0);
   vertical-align: text-bottom;
 }
 .books-table .heart-icon:hover,
@@ -902,14 +902,14 @@ blockquote::after {
     border-radius: 2px;
   }
   [data-book-read-count]:last-child a { margin-right: 5px; }
-  [data-book-read-count="0"] a { background-color: rgba(197, 17, 4, 0); }
-  [data-book-read-count="1"] a { background-color: rgba(197, 17, 4, .14); }
-  [data-book-read-count="2"] a { background-color: rgba(197, 17, 4, .28); }
-  [data-book-read-count="3"] a { background-color: rgba(197, 17, 4, .42); }
-  [data-book-read-count="4"] a { background-color: rgba(197, 17, 4, .56); }
-  [data-book-read-count="5"] a { background-color: rgba(197, 17, 4, .70); }
-  [data-book-read-count="6"] a { background-color: rgba(197, 17, 4, .84); }
-  [data-book-read-count="7"] a { background-color: rgba(197, 17, 4, .98); }
+  [data-book-read-count="0"] a { background-color: rgba(191, 9, 0, 0); }
+  [data-book-read-count="1"] a { background-color: rgba(191, 9, 0, .14); }
+  [data-book-read-count="2"] a { background-color: rgba(191, 9, 0, .28); }
+  [data-book-read-count="3"] a { background-color: rgba(191, 9, 0, .42); }
+  [data-book-read-count="4"] a { background-color: rgba(191, 9, 0, .56); }
+  [data-book-read-count="5"] a { background-color: rgba(191, 9, 0, .70); }
+  [data-book-read-count="6"] a { background-color: rgba(191, 9, 0, .84); }
+  [data-book-read-count="7"] a { background-color: rgba(191, 9, 0, .98); }
 }
 
 /* TODO layout anim content size for smooth transition */

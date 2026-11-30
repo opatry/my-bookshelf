@@ -41,7 +41,7 @@ const { encode: encodeIco } = require('sharp-ico');
 const [, , rawDir, outDir] = process.argv;
 
 /** The site red, and the one colour every icon's ground has to reach. */
-const ACCENT = { r: 0x73, g: 0x1b, b: 0x15 };
+const ACCENT = { r: 0xbf, g: 0x09, b: 0x00 };
 
 /**
  * Rasterise at 4x the shipping size and let Lanczos reduce it, so the stroke
