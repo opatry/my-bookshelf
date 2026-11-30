@@ -20,7 +20,7 @@
     The scale of 12 is the book nook ratio, the icon reference for this family; only the ground
     colour differs (the site red rather than the app green).
   -->
-  <rect width="512" height="512" fill="#731b15" />
+  <rect width="512" height="512" fill="#bf0900" />
   <g
     transform="translate(256 256) scale(12) translate(-12 -12)"
     fill="none"
