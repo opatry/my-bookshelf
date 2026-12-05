@@ -59,6 +59,8 @@ unless w_books.empty?
   </noscript>
 
   <div id="books-table" class="books-table"></div>
+  <p class="push-optin"><button type="button" data-push-toggle hidden></button></p>
+  <script src="<%= @items['/static/push.*'].path %>" defer></script>
   <script type="text/javascript" defer>
     // TODO load JSON file
   const booksData = <%= JSON[rated_books.map { |book| to_json(book, keys: HOME_BOOK_KEYS) }] %>;

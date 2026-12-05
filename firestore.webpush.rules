@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/webpush/documents {
+    match /webpush/{shelf}/{doc=**} {
+      allow create: if (shelf == 'olivier' || shelf == 'fanny')
+        && request.resource.data.endpoint is string
+        && 'keys' in request.resource.data
+        && request.resource.data['keys']['p256dh'] is string
+        && request.resource.data['keys']['auth'] is string;
+      allow read, update, delete: if false;
+    }
+
+    match /state/{doc} {
+      allow read, write: if false;
+    }
+  }
+}

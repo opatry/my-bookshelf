@@ -1040,3 +1040,30 @@ blockquote::after {
   padding: 2px 4px;
   border-top-left-radius: 3px;
 }
+
+/* push notifications opt-in (home) */
+.push-optin {
+  margin-top: 2em;
+  text-align: center;
+}
+
+.push-optin button {
+  font: inherit;
+  font-size: .9em;
+  color: rgba(0, 0, 0, .7);
+  background: rgba(255, 255, 255, .5);
+  border: 1px solid rgba(0, 0, 0, .15);
+  border-radius: 4px;
+  padding: .4em 1em;
+  cursor: pointer;
+}
+
+.push-optin button:not([disabled]):hover {
+  color: rgb(191, 9, 0);
+  border-color: rgba(191, 9, 0, .4);
+}
+
+.push-optin button[disabled] {
+  cursor: default;
+  opacity: .6;
+}
