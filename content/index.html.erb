@@ -33,6 +33,16 @@ books = books.take(books.size - 2) unless ongoing_book.nil?
   </div>
 <% end %>
 
+  <p class="push-optin">
+    <button type="button" data-push-toggle hidden aria-pressed="false">
+      <span data-push-icon="off"><%= lucide_icon_svg('bell', params: { size: 16 }) %></span>
+      <span data-push-icon="on" hidden><%= lucide_icon_svg('bell-check', params: { size: 16 }) %></span>
+      <span data-push-icon="busy" hidden><%= lucide_icon_svg('loader-circle', params: { size: 16 }) %></span>
+      <span data-push-label></span>
+    </button>
+  </p>
+  <script src="<%= @items['/static/push.*'].path %>" defer></script>
+
 <%
 w_books = wished_books(6)
 unless w_books.empty?
@@ -59,14 +69,6 @@ unless w_books.empty?
   </noscript>
 
   <div id="books-table" class="books-table"></div>
-  <p class="push-optin">
-    <button type="button" data-push-toggle hidden aria-pressed="false">
-      <span data-push-icon="off"><%= lucide_icon_svg('bell', params: { size: 16 }) %></span>
-      <span data-push-icon="on" hidden><%= lucide_icon_svg('bell-check', params: { size: 16 }) %></span>
-      <span data-push-label></span>
-    </button>
-  </p>
-  <script src="<%= @items['/static/push.*'].path %>" defer></script>
   <script type="text/javascript" defer>
     // TODO load JSON file
   const booksData = <%= JSON[rated_books.map { |book| to_json(book, keys: HOME_BOOK_KEYS) }] %>;

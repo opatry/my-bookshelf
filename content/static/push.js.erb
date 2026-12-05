@@ -12,6 +12,7 @@
   const label = button?.querySelector('[data-push-label]');
   const iconOff = button?.querySelector('[data-push-icon="off"]');
   const iconOn = button?.querySelector('[data-push-icon="on"]');
+  const iconBusy = button?.querySelector('[data-push-icon="busy"]');
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.isSecureContext || !button) {
     button?.closest('.push-optin')?.remove();
     return;
@@ -46,19 +47,23 @@
     .register('/sw.js', { scope: '/' })
     .then(async (registration) => {
       let subscription = await registration.pushManager.getSubscription();
+      let busy = false;
       const paint = () => {
         const permission = Notification?.permission ?? 'unsupported';
         const on = !!subscription;
         button.hidden = false;
-        button.disabled = permission === 'denied';
+        button.disabled = busy || permission === 'denied';
         button.setAttribute('aria-pressed', String(on));
-        label.textContent = on ? LABEL_ON : permission === 'denied' ? LABEL_BLOCKED : LABEL_IDLE;
-        iconOff.hidden = on;
-        iconOn.hidden = !on;
+        button.setAttribute('aria-busy', String(busy));
+        if (label) label.textContent = on ? LABEL_ON : permission === 'denied' ? LABEL_BLOCKED : LABEL_IDLE;
+        if (iconBusy) iconBusy.hidden = !busy;
+        if (iconOff) iconOff.hidden = on || busy;
+        if (iconOn) iconOn.hidden = !on || busy;
       };
       paint();
       button.addEventListener('click', async () => {
-        button.disabled = true;
+        busy = true;
+        paint();
         try {
           if (subscription) {
             await subscription.unsubscribe();
@@ -79,6 +84,7 @@
         } catch (e) {
           console.error(e);
         }
+        busy = false;
         paint();
       });
     })

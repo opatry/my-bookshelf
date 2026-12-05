@@ -1065,6 +1065,22 @@ blockquote::after {
   display: block;
 }
 
+.push-optin button [data-push-icon="busy"] svg {
+  animation: push-spin 1s linear infinite;
+}
+
+@keyframes push-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .push-optin button [data-push-icon="busy"] svg {
+    animation-duration: 8s;
+  }
+}
+
 .push-optin button:not([disabled]):hover {
   color: rgb(191, 9, 0);
   border-color: rgba(191, 9, 0, .4);
