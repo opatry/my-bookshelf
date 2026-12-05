@@ -1,0 +1,109 @@
+<%
+  require 'digest'
+  firebase = @config[:firebase]
+  content_root = @config[:content_root] || 'content'
+  static_items = @items.find_all('/static/*').select { |item| item.path && item.path != '/static/style.css' }
+  static_stamp = Digest::SHA1.hexdigest(static_items.sort_by { |item| item.path }.map { |item| File.binread(File.join(content_root, item.identifier)) }.join)[0, 12]
+%>
+const SHELF = '<%= firebase[:shelf] %>';
+const OWNER = '<%= firebase[:owner] %>';
+
+const STATIC_CACHE = 'static-<%= static_stamp %>';
+const COVER_CACHE = 'covers-v1';
+const urlsToCache = <%= static_items.map(&:path).uniq.to_json %>;
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE).then((cache) => Promise.allSettled(urlsToCache.map((url) => cache.add(url)))),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== STATIC_CACHE && key !== COVER_CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+const isCacheable = (request) => {
+  const { pathname } = new URL(request.url);
+  return pathname.startsWith('/cover/') && /\.(?:png|jpe?g|webp)$/i.test(pathname);
+};
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(request).then(
+      (cached) =>
+        cached ||
+        fetch(request).then((response) => {
+          if (response.ok && isCacheable(request)) {
+            const copy = response.clone();
+            event.waitUntil(caches.open(COVER_CACHE).then((cache) => cache.put(request, copy)));
+          }
+          return response;
+        }),
+    ),
+  );
+});
+
+self.addEventListener('push', (event) => {
+  event.waitUntil(handlePush(event));
+});
+
+async function handlePush(event) {
+  let payload = null;
+  try {
+    payload = event.data && event.data.json();
+  } catch {
+    return;
+  }
+  if (!payload || payload.v !== '1' || payload.shelf !== SHELF) return;
+
+  const events = (payload.events || []).filter((e) => (e.event === 'read' || e.event === 'ongoing') && e.title);
+  if (events.length === 0) return;
+
+  let title;
+  let body;
+  let tap;
+  if (events.length === 1) {
+    const [only] = events;
+    title = only.event === 'read' ? `${OWNER} a lu « ${only.title} »` : `${OWNER} lit « ${only.title} »`;
+    body = only.author || '';
+    tap = only.isbn ? `/book/${only.isbn}/` : '/';
+  } else {
+    const reads = events.filter((e) => e.event === 'read').length;
+    const count = reads || events.length;
+    const noun = count === 1 ? (reads ? 'livre' : 'lecture') : reads ? 'livres' : 'lectures';
+    title = `${OWNER} ${reads ? 'a lu' : 'a commencé'} ${grouped(count)} ${noun}`;
+    body = events.slice(0, 3).map((e) => e.title).join(' • ');
+    tap = '/';
+  }
+
+  await self.registration.showNotification(title, {
+    body,
+    icon: '/static/pwa-192x192.png',
+    badge: '/static/pwa-64x64.png',
+    tag: 'shelf-events',
+    data: { tap },
+  });
+}
+
+const grouped = (value) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.tap) || '/', self.location).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        return client.navigate(target).then(() => client.focus());
+      }
+      return self.clients.openWindow(target);
+    }),
+  );
+});

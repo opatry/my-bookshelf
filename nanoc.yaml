@@ -68,3 +68,9 @@ cover:
 avatar_size:
   compact: 48
   default: 128
+firebase:
+  project_id: 'opatry-website'
+  database: 'webpush'
+  shelf: 'olivier'
+  owner: 'Olivier'
+  vapid_public_key: 'BBlhxqFwKqkVfnnXiDW0heaKK3E949ZEPlRDlxTi5JUNvF9Czkzdy8hnzMOjrrGpXhmJltdPvfj2Is_m_C5wcaU'

@@ -1,4 +1,11 @@
 {
+  "firestore": [
+    {
+      "database": "webpush",
+      "rules": "firestore.webpush.rules",
+      "indexes": "firestore.indexes.json"
+    }
+  ],
   "hosting": {
     "site": "lecture-80c2c",
     "public": "output",

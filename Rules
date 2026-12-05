@@ -225,6 +225,16 @@ compile '/static/share-book-button.js.erb' do
   write '/static/share-book-button.js'
 end
 
+compile '/sw.js.erb' do
+  filter :erb
+  write '/sw.js'
+end
+
+compile '/static/push.js.erb' do
+  filter :erb
+  write '/static/push.js'
+end
+
 compile '/static/**/*' do
   # don't filter or layout
 end
@@ -323,10 +333,6 @@ compile '/**/*.md' do
   layout '/default.*'
 end
 
-compile '/service-worker.*' do
-  filter :erb
-end
-
 compile '/manifest.*' do
   filter :erb
 end
@@ -352,10 +358,6 @@ end
 
 route '/manifest.*' do
   '/manifest.json'
-end
-
-route '/service-worker.*' do
-  '/service-worker.js'
 end
 
 route '/error/404.*' do
