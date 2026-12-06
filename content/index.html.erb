@@ -41,7 +41,8 @@ books = books.take(books.size - 2) unless ongoing_book.nil?
       <span data-push-label></span>
     </button>
   </p>
-  <script src="<%= @items['/static/push.*'].path %>" defer></script>
+  <% require 'digest' %>
+  <script src="<%= @items['/static/push.*'].path %>?v=<%= Digest::SHA1.hexdigest(File.binread('content/static/push.js.erb') + @config[:firebase].to_s)[0, 10] %>" defer></script>
 
 <%
 w_books = wished_books(6)
