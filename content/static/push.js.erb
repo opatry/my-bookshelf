@@ -4,12 +4,12 @@
   const DB = '<%= firebase[:database] %>';
   const SHELF = '<%= firebase[:shelf] %>';
   const VAPID = '<%= firebase[:vapid_public_key] %>';
-  const LABEL_IDLE = "M'avertir des nouvelles lectures";
-  const LABEL_ON = 'Alertes activées';
+  const LABEL_IDLE = "S'informer des nouvelles lectures";
+  const LABEL_ON = 'Notifications actives';
+  const LABEL_BUSY = 'Opération en cours…';
   const LABEL_BLOCKED = 'Notifications bloquées par le navigateur';
 
   const button = document.querySelector('[data-push-toggle]');
-  const label = button?.querySelector('[data-push-label]');
   const iconOff = button?.querySelector('[data-push-icon="off"]');
   const iconOn = button?.querySelector('[data-push-icon="on"]');
   const iconBusy = button?.querySelector('[data-push-icon="busy"]');
@@ -51,11 +51,13 @@
       const paint = () => {
         const permission = Notification?.permission ?? 'unsupported';
         const on = !!subscription;
+        const text = busy ? LABEL_BUSY : on ? LABEL_ON : permission === 'denied' ? LABEL_BLOCKED : LABEL_IDLE;
         button.hidden = false;
         button.disabled = busy || permission === 'denied';
+        button.title = text;
+        button.setAttribute('aria-label', text);
         button.setAttribute('aria-pressed', String(on));
         button.setAttribute('aria-busy', String(busy));
-        if (label) label.textContent = on ? LABEL_ON : permission === 'denied' ? LABEL_BLOCKED : LABEL_IDLE;
         if (iconBusy) iconBusy.hidden = !busy;
         if (iconOff) iconOff.hidden = on || busy;
         if (iconOn) iconOn.hidden = !on || busy;

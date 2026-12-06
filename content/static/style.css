@@ -1041,28 +1041,40 @@ blockquote::after {
   border-top-left-radius: 3px;
 }
 
-/* push notifications opt-in (home) */
-.push-optin {
-  margin-top: 2em;
-  text-align: center;
-}
-
+/* push notifications opt-in (header badge cluster) */
 .push-optin button {
-  font: inherit;
-  font-size: .9em;
-  color: rgba(0, 0, 0, .7);
-  background: rgba(255, 255, 255, .5);
-  border: 1px solid rgba(0, 0, 0, .15);
-  border-radius: 4px;
-  padding: .4em 1em;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: .5em;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, .2);
+  border-radius: 4px;
+  background-color: #fff;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .5s ease-in-out;
+  box-sizing: border-box;
+  width: 42px;
+  height: 34px;
+}
+
+.push-optin button:not([disabled]):hover {
+  background-color: rgba(191, 9, 0, .2);
+}
+
+.push-optin button[disabled] {
+  cursor: default;
+  opacity: .6;
+}
+
+.push-optin button[data-push-toggle][aria-busy="true"] {
+  cursor: wait;
 }
 
 .push-optin button svg {
   display: block;
+  width: 24px;
+  height: 24px;
+  transition: opacity .3s ease-in-out;
 }
 
 .push-optin button [data-push-icon="busy"] svg {
@@ -1081,12 +1093,110 @@ blockquote::after {
   }
 }
 
-.push-optin button:not([disabled]):hover {
-  color: rgb(191, 9, 0);
-  border-color: rgba(191, 9, 0, .4);
+/* header badge cluster; search collapses to an icon on small screens */
+.badge-cluster {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
-.push-optin button[disabled] {
-  cursor: default;
+.search-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, .2);
+  border-radius: 4px;
+  background-color: #fff;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .5s ease-in-out;
+  box-sizing: border-box;
+  width: 42px;
+  height: 34px;
+}
+
+.search-toggle svg {
+  transition: opacity .3s ease-in-out;
+}
+
+.push-optin button svg,
+.search-toggle svg {
+  opacity: .3;
+}
+
+.push-optin button:not([disabled]):hover svg,
+.push-optin button[aria-busy="true"] svg,
+.push-optin button[data-push-toggle][aria-pressed="true"] svg,
+.search-toggle:hover svg,
+.search-toggle[aria-busy="true"] svg {
   opacity: .6;
+}
+
+.search-toggle[aria-busy="true"] {
+  cursor: wait;
+}
+
+.search-toggle:hover {
+  background-color: rgba(191, 9, 0, .2);
+}
+
+@media (max-width: 675px) {
+  .search-toggle {
+    display: inline-flex;
+  }
+
+  #badges .search-field {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    height: 34px;
+    width: min(70vw, 420px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease-in-out;
+  }
+
+  #badges .badge-cluster {
+    transition: opacity .35s ease-in-out;
+    transition-delay: .35s;
+  }
+
+  #badges .search-field .book-query-box {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  #badges.is-searching .search-field {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #badges.is-searching .badge-cluster {
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0s;
+  }
+}
+
+@media (max-width: 350px) {
+  .search-toggle,
+  .push-optin button {
+    width: 26px;
+    height: 26px;
+  }
+
+  .search-toggle svg,
+  .push-optin button svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  #badges .search-field,
+  #badges .search-field .book-query-box {
+    height: 24px;
+  }
 }

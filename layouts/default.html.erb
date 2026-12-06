@@ -93,13 +93,19 @@ avatar_size = @config[:avatar_size][avatar_repr]
 
     <div class="header-detail">
       <div id="badges">
-        <div>
+        <div class="search-field">
           <div class="book-query-box">
             <%= lucide_icon_svg('search', params: { class: 'input-icon' }) %>
             <input type="search" autocomplete="off" id="book-search" placeholder="Rechercher…">
           </div>
           <ul class="search-results"></ul>
         </div>
+
+        <div class="badge-cluster">
+          <button type="button" class="search-toggle" title="Rechercher…" aria-label="Rechercher…">
+            <span><%= lucide_icon_svg('search') %></span>
+            <span hidden><%= lucide_icon_svg('loader-circle') %></span>
+          </button>
 
       <% @config[:social][:badges].each do |key, social| %>
         <% icon_item = @items[social[:icon_identifier]] %>
@@ -120,7 +126,57 @@ avatar_size = @config[:avatar_size][avatar_repr]
           </a>
         </div>
       <% end %>
+          <div class="push-optin">
+            <button type="button" data-push-toggle hidden aria-pressed="false" aria-busy="false">
+              <span data-push-icon="off"><%= lucide_icon_svg('bell') %></span>
+              <span data-push-icon="on" hidden><%= lucide_icon_svg('bell-check') %></span>
+              <span data-push-icon="busy" hidden><%= lucide_icon_svg('loader-circle') %></span>
+            </button>
+          </div>
+        </div>
       </div>
+      <% require 'digest' %>
+      <script src="<%= @items['/static/push.*'].path %>?v=<%= Digest::SHA1.hexdigest(File.binread('content/static/push.js.erb') + @config[:firebase].to_s)[0, 10] %>" defer></script>
+      <script defer>
+        (() => {
+          const badges = document.getElementById('badges');
+          const toggle = badges.querySelector('.search-toggle');
+          const input = badges.querySelector('#book-search');
+          const [toggleIcon, toggleBusy] = toggle.querySelectorAll('span');
+          const swap = (busy) => {
+            toggleIcon.hidden = busy;
+            toggleBusy.hidden = !busy;
+            toggle.setAttribute('aria-busy', String(busy));
+          };
+          const open = () => {
+            swap(true);
+            requestAnimationFrame(() => {
+              badges.classList.add('is-searching');
+              setTimeout(() => swap(false), 150);
+            });
+            input.focus();
+          };
+          const close = () => {
+            swap(true);
+            requestAnimationFrame(() => {
+              badges.classList.remove('is-searching');
+              setTimeout(() => swap(false), 420);
+            });
+          };
+          toggle.addEventListener('click', open);
+          input.addEventListener('blur', () => {
+            if (!input.value.trim()) close();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && badges.classList.contains('is-searching')) {
+              input.value = '';
+              input.dispatchEvent(new Event('input'));
+              close();
+              input.blur();
+            }
+          });
+        })();
+      </script>
     </div>
   </div>
 
