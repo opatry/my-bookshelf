@@ -69,6 +69,7 @@ jobs:
         SHELF: olivier
         PROJECT_ID: opatry-website
         FCM_TOPIC: olivier-reads
+        BOOKS_URL: https://lecture.opatry.net/api/v1/books.json
         RANGE: ${{ github.event.before }}..${{ github.sha }}
         VAPID_SUBJECT: https://lecture.opatry.net
         VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

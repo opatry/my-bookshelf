@@ -12,12 +12,13 @@ const DB = process.env.PUSH_DB ?? 'webpush';
 const DOCS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DB}/documents`;
 
 async function main() {
-  const events = collectEvents();
-  if (events.length === 0) {
+  const rawEvents = collectEvents();
+  if (rawEvents.length === 0) {
     console.log('no shelf events in this push');
     return;
   }
-  console.log(`${events.length} shelf event(s): ${events.map((e) => `${e.event} ${e.isbn ?? e.title}`).join(', ')}`);
+  console.log(`${rawEvents.length} shelf event(s): ${rawEvents.map((e) => `${e.event} ${e.isbn ?? e.title}`).join(', ')}`);
+  const events = await enrich(rawEvents);
   if (DRY) {
     console.log(JSON.stringify({ v: '1', shelf: SHELF, events }, null, 2));
     return;
@@ -76,6 +77,26 @@ function collectEvents() {
   const byTitle = new Intl.Collator('fr', { sensitivity: 'base', numeric: true }).compare;
   events.sort((a, b) => (b.read_date ?? '0000').localeCompare(a.read_date ?? '0000') || byTitle(a.title, b.title));
   return events;
+}
+
+// Url shapes belong to the site generator, not to this script: lift them from the published payload.
+async function enrich(events) {
+  if (!process.env.BOOKS_URL) return events;
+  let rows;
+  try {
+    const res = await fetch(process.env.BOOKS_URL, { headers: { 'cache-control': 'no-cache' } });
+    if (!res.ok) throw new Error(`books.json answered ${res.status}`);
+    rows = (await res.json()).books ?? [];
+  } catch (e) {
+    console.log(`event urls not enriched: ${e.message}`);
+    return events;
+  }
+  const byIsbn = new Map(rows.map((row) => [row.isbn, row]));
+  return events.map((event) => {
+    const row = byIsbn.get(event.isbn);
+    if (!row) return event;
+    return { ...event, cover: row.cover ?? null, link: row.link ?? null, detail: row.detail ?? null };
+  });
 }
 
 function frontmatter(blob) {
