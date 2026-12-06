@@ -1058,7 +1058,7 @@ blockquote::after {
 }
 
 .push-optin button:not([disabled]):hover {
-  background-color: rgba(191, 9, 0, .2);
+  background-color: rgba(0, 0, 0, .2);
 }
 
 .push-optin button[disabled] {
@@ -1126,7 +1126,6 @@ blockquote::after {
 
 .push-optin button:not([disabled]):hover svg,
 .push-optin button[aria-busy="true"] svg,
-.push-optin button[data-push-toggle][aria-pressed="true"] svg,
 .search-toggle:hover svg,
 .search-toggle[aria-busy="true"] svg {
   opacity: .6;
@@ -1137,7 +1136,7 @@ blockquote::after {
 }
 
 .search-toggle:hover {
-  background-color: rgba(191, 9, 0, .2);
+  background-color: rgba(0, 0, 0, .2);
 }
 
 @media (max-width: 675px) {
