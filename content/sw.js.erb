@@ -88,6 +88,8 @@ async function handlePush(event) {
     body,
     icon: '/static/pwa-192x192.png',
     badge: '/static/pwa-64x64.png',
+    // Latest event's cover, the same rule the Android largeIcon follows; unknown option elsewhere, ignored.
+    image: (events[0] && events[0].cover) || undefined,
     tag: 'shelf-events',
     data: { tap },
   });
