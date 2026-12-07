@@ -109,3 +109,92 @@ or directly:
 API Reference:
 - https://developers.google.com/books/docs/v1/reference/?apix=true
 
+
+## Notifications
+
+A new book in `content/book/` triggers push notifications, over two independent transports, to
+subscribers of the web app (this site, installed as a PWA) and of the mobile app (« Lectures »).
+
+### CI side (this repo)
+
+Every push to `main` runs `scripts/notify.mjs` as a step of
+[`.github/workflows/build_deploy.yml`](.github/workflows/build_deploy.yml):
+
+1. **Classify** the pushed commit range: only files under `content/book/` matter, and only
+   transitions do — a `rating` (1–10) or a `read_date` appearing where there was none becomes a
+   `read` event, an `ongoing: true` flipping on becomes an `ongoing` event. Edits (re-ratings,
+   re-dates, renames) stay silent.
+2. **Build one payload**: `{v:"1", shelf:"olivier", events:[{event, isbn, title, author, read_date?, cover?, link?, detail?}]}`,
+   sorted by `read_date` desc, nulls last by title. The urls ride the published
+   `api/v1/books.json`, so clients never reconstruct site paths themselves.
+3. **Send once per run** — a data-only FCM topic message, and the same JSON body web-pushed to
+   every registered browser endpoint.
+4. **Stamp the guard**: the pushed sha is written to Firestore (database `webpush`, document
+   `state/notify-olivier`) so a workflow re-run never re-notifies. Delete that document to
+   re-arm a batch deliberately.
+
+### Consumers
+
+- **PWA (this site)** — `content/sw.js.erb` (served as `/sw.js`) receives the `push` events and
+  renders the notifications; `content/static/push.js.erb` powers the home-page bell toggle
+  (`Notification.requestPermission()`, then `pushManager.subscribe()` with this shelf's VAPID
+  public key). The browser POSTs the fresh subscription straight to the Firestore REST API:
+  `firestore.webpush.rules` allow a shape-checked `create` under `webpush/olivier/subscribers`
+  and nothing else — no read, no update — so the registry needs no credentials to feed and is
+  not publicly readable. Dead endpoints are pruned by CI when a send returns 404/410. On iOS,
+  notifications require the home-screen installed web app (iOS 16.4+).
+- **Mobile app** — a separate codebase (`book-reading-android`, two flavors of one app)
+  subscribes to the FCM topic `olivier-reads` (debug builds hear `olivier-reads-test` instead,
+  so console/curl traffic never reaches a release phone), renders title and body from the same
+  payload, and opens the book's detail screen on tap.
+- A device carrying both the PWA and the app gets both notifications, by design — each surface
+  subscribes independently, and CI does not dedup between them.
+
+### Secrets
+
+GitHub Actions → this repository → Settings → Secrets and variables → Actions. Names only:
+
+| Secret | What it is |
+| --- | --- |
+| `VAPID_PRIVATE_KEY` | private half of this shelf's VAPID P-256 key pair |
+| `NOTIFY_GOOGLE_APPLICATION_CREDENTIALS_BASE64` | base64 of the `shelf-notify` service-account JSON key |
+
+The VAPID **public** half is not a secret: it is committed here
+(`firebase.vapid_public_key` in `nanoc.yaml`) and compiled into the shipped PWA scripts, because
+browsers hand it to the push service at subscribe time as the declaration of *who may push to
+me*. Only the private half can sign the JWT every send carries, so guard it like a password.
+
+**Generating the VAPID pair** (once per shelf):
+
+```bash
+npm i web-push
+node -e "console.log(require('web-push').generateVAPIDKeys())"
+```
+
+Set `privateKey` as the repository secret, put `publicKey` into `nanoc.yaml`, and land the two
+together — until the new public key is deployed, sends fail verification for every subscriber
+(logged per endpoint, never fatal). Rotating: regenerate, update both, then delete the stale
+`webpush/olivier/subscribers` docs by hand — old subscriptions 403 forever, and only 404/410 are
+auto-pruned.
+
+**Generating the notify service-account key**: `shelf-notify@opatry-website.iam.gserviceaccount.com`
+holds the Cloud Messaging API Admin and Datastore User roles on the `opatry-website` project.
+
+```bash
+gcloud iam service-accounts keys create key.json \
+  --iam-account=shelf-notify@opatry-website.iam.gserviceaccount.com --project opatry-website
+base64 < key.json    # the one-liner that goes into the repository secret
+```
+
+**Where the values live**: Actions secrets are write-only — never readable back through the UI or
+the API — so keep a copy outside GitHub, in a password manager, the day you generate them. To
+replace rather than recover a JSON key, re-issue it, update the secret in both shelf repos, then:
+
+```bash
+gcloud iam service-accounts keys list --iam-account=shelf-notify@opatry-website.iam.gserviceaccount.com --project opatry-website
+gcloud iam service-accounts keys delete <KEY_ID> --iam-account=shelf-notify@opatry-website.iam.gserviceaccount.com
+```
+
+Only `USER_MANAGED` rows are your credentials; `SYSTEM_MANAGED` ones are Google-owned signing
+material, not deletable, nothing to vault. `VAPID_SUBJECT` is not a secret: it is a plain
+workflow env var carrying this site's url as the push services' abuse contact.
