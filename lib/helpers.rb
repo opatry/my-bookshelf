@@ -38,7 +38,7 @@ HOME_BOOK_KEYS = %i[link title author rating favorite cover_mini].freeze
 
 def to_json(book, url: :relative, keys: nil)
   cover = @items["/cover/#{book[:isbn]}.*"]
-  cover_path = cover.path(rep: :default) unless cover.nil?
+  cover_path = cover.path(rep: book[:ongoing] ? :showcase : :default) unless cover.nil?
   cover_mini_path = cover.path(rep: :mini) unless cover.nil?
   url_prefix = url == :absolute ? @config[:site][:url] : ''
   read_date = book[:read_date].iso8601 if book[:read_date].is_a?(Date)
