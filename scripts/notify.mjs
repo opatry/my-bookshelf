@@ -26,12 +26,16 @@ async function main() {
 
   const token = await accessToken();
   const state = await firestoreGet(`state/notify-${SHELF}`, token);
-  if (state?.fields?.sha?.stringValue === rangeAfter) {
+  if (state?.fields?.sha?.stringValue === rangeAfter && (process.env.FORCE ?? "") !== "1") {
     console.log(`already notified for ${rangeAfter}, skipping`);
     return;
   }
 
-  await sendFcm(token, events);
+  if ((process.env.SKIP_FCM ?? "") === "1") {
+    console.log("SKIP_FCM=1: FCM topic message not sent");
+  } else {
+    await sendFcm(token, events);
+  }
   await sendWebPush(token, events);
 
   await firestorePatch(`state/notify-${SHELF}`, { sha: { stringValue: rangeAfter }, notified_at: { timestampValue: new Date().toISOString() } }, token);
@@ -162,7 +166,8 @@ async function sendWebPush(token, events) {
     console.log('web push skipped: VAPID keys not configured');
     return;
   }
-  const { default: webpush } = await import('web-push');
+  // web-push 4 is ESM with named exports only (no default export)
+  const webpush = await import('web-push');
   const vapidDetails = { subject: process.env.VAPID_SUBJECT ?? `https://${SHELF === 'fanny' ? 'fanny-lit.web.app' : 'lecture.opatry.net'}`, publicKey, privateKey };
 
   let delivered = 0;
@@ -202,7 +207,7 @@ async function firestoreGet(path, token) {
 }
 
 async function firestoreQuery(parent, collectionId, token) {
-  const res = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/${DB}/documents:runQuery?parent=${parent}`, {
+  const res = await fetch(`${DOCS}/${parent}:runQuery`, {
     method: 'POST',
     headers: { ...auth(token), 'content-type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId }] } }),
