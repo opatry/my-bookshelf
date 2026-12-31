@@ -3,7 +3,8 @@ uuid: b5581b7b-d58e-4ace-848a-1896236983ba
 isbn: '9782081360341'
 title: "Nous rêvions juste de liberté"
 author: "Henri Loevenbruck"
-ongoing: true
+rating: 8
+read_date: 2026-12-31
 tags:
 - Road-trip
 - Amitié
